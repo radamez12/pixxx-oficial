@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="notranslate" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="google" content="notranslate">
+    <title>PIXXX - Império Oficial</title>
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.11.0.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #050505; color: white; font-family: sans-serif; margin: 0; overflow-x: hidden; user-select: none; }
+        .neon { color: #bc13fe; text-shadow: 0 0 10px #bc13fe; font-weight: 900; }
+        .aba { display: none; padding: 15px; text-align: center; padding-bottom: 150px; }
+        .aba-ativa { display: block !important; }
+        footer { position: fixed; bottom: 0; width: 100%; max-width: 448px; background: #000; border-top: 1px solid #222; display: flex; justify-content: space-around; z-index: 1000; padding: 10px 0; }
+        .nav-tab { color: #444; font-size: 9px; font-weight: bold; text-align: center; flex: 1; cursor: pointer; }
+        .nav-active { color: #bc13fe !important; border-top: 2px solid #bc13fe; }
+        .glass { background: rgba(255, 255, 255, 0.03); border: 1px solid #333; border-radius: 25px; padding: 20px; }
+        .bg-purple { background: linear-gradient(90deg, #bc13fe, #8a2be2); color: white; border-radius: 12px; padding: 15px; font-weight: bold; border: none; width: 100%; cursor: pointer; }
+        input { background: #111 !important; border: 1px solid #333 !important; color: white !important; width: 100%; padding: 12px; border-radius: 10px; margin-bottom: 10px; outline: none; }
+        #ghost-tag { position: fixed; top: 10px; right: 10px; background: #00ff00; color: #000; font-size: 7px; padding: 2px 5px; border-radius: 10px; font-weight: 900; z-index: 2001; }
+    </style>
+</head>
+<body class="max-w-md mx-auto">
+
+    <div id="ghost-tag" class="hidden animate-pulse">● MODO GHOST</div>
+
+    <!-- TELA DE ENTRADA / CADASTRO -->
+    <div id="auth-screen" style="position: fixed; inset: 0; background: #000; z-index: 2000; padding: 30px; overflow-y: auto;">
+        <div class="text-center mb-10">
+            <h1 class="neon text-4xl italic">PIXXX</h1>
+            <p class="text-[10px] text-gray-600 uppercase tracking-[4px] mt-2 font-bold">The Elite Platform</p>
+        </div>
+
+        <div id="auth-choice" class="space-y-4">
+            <button onclick="showAuth('user')" class="bg-purple w-full py-5 rounded-2xl font-black uppercase italic shadow-lg">Entrar como Usuário</button>
+            <button onclick="showAuth('model')" class="bg-white text-black w-full py-5 rounded-2xl font-black uppercase italic shadow-lg text-sm">Sou Modelo / Criador</button>
+            <button onclick="showAuth('staff')" class="text-gray-700 text-[9px] block mx-auto uppercase font-black underline mt-10">Acesso Equipe e Presidente</button>
+        </div>
+
+        <div id="auth-form" class="hidden space-y-3">
+            <h2 id="form-title" class="text-center font-bold text-purple-400 mb-6 uppercase tracking-widest">Cadastro</h2>
+            <input id="reg-nome" type="text" placeholder="Apelido / Nome de Usuário">
+            <div class="relative">
+                <input id="reg-pass" type="password" placeholder="Sua Senha Secreta">
+                <span onclick="tglEye('reg-pass')" style="position:absolute; right:15px; top:12px; cursor:pointer;">👁️</span>
+            </div>
+            
+            <div id="model-only" class="hidden">
+                <input id="reg-pix" type="text" placeholder="Sua Chave PIX (Para Receber)">
+                <p class="text-[9px] text-gray-500 mb-4 italic text-center font-bold">Saque mínimo R$ 100,00 • Comissão 75%</p>
+            </div>
+
+            <button onclick="executarLogin()" class="bg-purple w-full py-4 rounded-xl font-black uppercase shadow-xl">Confirmar Entrada</button>
+            <p onclick="alert('Chame o Presidente Radames no suporte!')" class="text-[9px] text-gray-600 text-center mt-4 uppercase font-bold underline">Esqueci minha senha</p>
+        </div>
+    </div>
+
+    <!-- APP HEADER -->
+    <header>
+        <h1 class="neon italic text-xl">PIXXX</h1>
+        <div id="topo-saldo" class="text-yellow-500 font-bold text-[11px] bg-white/5 px-3 py-1 rounded-full border border-white/10">0 Gems</div>
+    </header>
+
+    <!-- TELA 1: HOME (FEED) -->
+    <div id="tela-home" class="aba aba-ativa">
+        <div class="glass" onclick="mudarAba('live')">
+            <p style="text-align:left; font-size:12px; font-weight:bold; margin-bottom:10px;">Leticia_Hot 🔞 <small style="color:blue">✓</small></p>
+            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400" style="width:100%; border-radius:15px; filter: blur(20px); opacity:0.4;">
+            <button class="bg-purple mt-4 font-black italic uppercase text-[10px]">🔓 DESBLOQUEAR POR 10 GEMS</button>
+        </div>
+    </div>
+
+    <!-- TELA 2: ROLETA -->
+    <div id="tela-roulette" class="aba">
+        <h2 class="neon text-2xl uppercase italic">Roleta Sorte</h2>
+        <div style="width:180px; height:180px; border-radius:50%; border:4px solid #bc13fe; margin:30px auto; display:flex; align-items:center; justify-content:center; opacity:0.3; font-size:10px;">GIRE E GANHE</div>
+        <button onclick="alert('Saldo Insuficiente')" class="bg-purple font-black">GIRAR (15 GEMS)</button>
+    </div>
+
+    <!-- TELA 3: LIVE (CÂMERA E JOGOS) -->
+    <div id="tela-live" class="aba">
+        <div style="width:100%; height:320px; background:black; border-radius:35px; border:1px solid #333; overflow:hidden; margin-bottom:15px; position:relative;">
+            <div id="v-player" style="width:100%; height:100%;"></div>
+            <div style="position:absolute; top:15px; left:15px; background:red; font-size:8px; font-weight:900; padding:2px 6px; border-radius:5px;">LIVE PROTEGIDA</div>
+        </div>
+        <div style="display: grid; grid-template-cols: 1fr 1fr; gap: 10px; margin-bottom:10px;">
+            <button onclick="alert('Iniciando Câmera')" class="bg-purple text-[9px] font-black uppercase">🎥 CÂMERA</button>
+            <button onclick="alert('Transmitindo Tela')" class="bg-purple text-[9px] font-black uppercase" style="background:#ff4500;">🎮 JOGOS</button>
+        </div>
+    </div>
+
+    <!-- TELA 4: GEMS -->
+    <div id="tela-gems" class="aba">
+        <h2 class="neon text-xl mb-6">RECARREGAR GEMS</h2>
+        <div style="display: grid; grid-template-cols: 1fr 1fr; gap: 10px;">
+            <div onclick="document.getElementById('px-area').style.display='block'" class="glass">R$ 10,00</div>
+            <div onclick="document.getElementById('px-area').style.display='block'" class="glass" style="border-color:#bc13fe;">R$ 100,00</div>
+        </div>
+        <div id="px-area" style="display:none;" class="glass border-green-600 animate-pulse mt-4">
+            <p style="color:#00ff00; font-size:9px; font-weight:bold;">PIX PRESIDENTE:</p>
+            <p style="font-size:11px; margin:10px 0; font-weight:bold;">0f549cdb-6acb-4af9-bd96-890360d4cdf8</p>
+            <button onclick="window.open('https://wa.me/5567981251773')" class="bg-purple" style="background:white; color:black; font-size:10px; margin-top:15px;">PAGUEI! LIBERAR GEMS</button>
+        </div>
+    </div>
+
+    <!-- TELA 5: GESTÃO (COM O PODER DOS 20 VIPS) -->
+    <div id="tela-gestao" class="aba">
+        <div class="glass" style="background:#bc13fe; padding:30px; color:white; text-align: left;">
+            <p style="font-size:9px; font-weight:bold; opacity:0.7;">SEU ESTOQUE</p>
+            <h2 id="estoque-valor" style="font-size:22px; font-weight:900;">20.000 GEMS</h2>
+        </div>
+        <div class="glass" style="margin-top:10px;">
+            <p style="font-size:9px; font-weight:bold; color:#bc13fe; margin-bottom:10px;">LIBERAR PARA CLIENTE</p>
+            <input id="l-nick" type="text" placeholder="Apelido do Cliente">
+            <input id="l-qtd" type="number" placeholder="Quantidade">
+            <button onclick="liberarGems()" class="bg-purple" style="background:#28a745;">LIBERAR E SALVAR</button>
+        </div>
+        <button id="btn-saque-equipe" onclick="alert('Mande o comprovante de venda para o Presidente Radames!')" style="display:none; margin-top:10px;" class="bg-white text-black w-full py-4 rounded-xl font-black text-[10px] uppercase animate-bounce">💰 SACAR MINHA COMISSÃO</button>
+    </div>
+
+    <!-- NAVBAR -->
+    <footer>
+        <div onclick="mudarAba('home')" class="nav-tab nav-active" id="btn-home">🏠<br>Feed</div>
+        <div onclick="mudarAba('roulette')" class="nav-tab" id="btn-roulette">🎡<br>Sorte</div>
+        <div onclick="mudarAba('live')" class="nav-tab" id="btn-live">🎥<br>Live</div>
+        <div onclick="mudarAba('gems')" class="nav-tab" id="btn-gems">💎<br>Gems</div>
+        <div onclick="mudarAba('gestao')" class="nav-tab" id="btn-gestao">👤<br>Gestão</div>
+    </footer>
+
+    <script>
+        const _URL = 'https://uwjbmxxehcxaow.supabase.co';
+        const _KEY = 'sb_publishable_cvsGGsWffdopP6ooo3Vqjw_D71XLKft';
+        const supabase = supabase.createClient(_URL, _KEY);
+        
+        let estoqueTotal = 20000;
+        let v_func = 0;
+        let cur_user = "";
+
+        const listaVips = ["px_user_882", "br_vendas_99", "suporte_alpha", "master_px01", "tech_br_vagas", "cliente_vip_92", "gestor_moedas", "px_financeiro", "central_br24", "moderador_x", "user_premium_07", "vendas_ativo_1", "px_colab_br", "tecnico_vendas", "suporte_br_01", "analista_pixxx", "px_master_setor", "gestao_vendas", "px_suporte_geral", "funcionario_ativo"];
+
+        function mudarAba(id) {
+            ['home', 'roulette', 'live', 'gems', 'gestao'].forEach(a => {
+                document.getElementById('tela-' + a).style.display = 'none';
+                document.getElementById('btn-' + a).classList.remove('nav-active');
+            });
+            document.getElementById('tela-' + id).style.display = 'block';
+            document.getElementById('btn-' + id).classList.add('nav-active');
+        }
+
+        function tglEye(id) {
+            const p = document.getElementById(id);
+            p.type = p.type === 'password' ? 'text' : 'password';
+        }
+
+        function showAuth(type) {
+            document.getElementById('auth-choice').classList.add('hidden');
+            document.getElementById('auth-form').classList.remove('hidden');
+            if(type === 'model') document.getElementById('model-only').classList.remove('hidden');
+            if(type === 'staff') document.getElementById('form-title').innerText = "Acesso de Equipe";
+        }
+
+        function executarLogin() {
+            const u = document.getElementById('reg-nome').value;
+            const s = document.getElementById('reg-pass').value;
+
+            // PRESIDENTE
+            if(u === "radamez1228@gmail.com" && s === "Ra@$926629") {
+                estoqueTotal = 100000000;
+                confirmarLogin("PRESIDENTE");
+            } 
+            // EQUIPE VIP
+            else if(listaVips.includes(u) && s === "PIXXX2024") {
+                cur_user = u;
+                confirmarLogin("EQUIPE");
+            }
+            // USUÁRIO COMUM
+            else {
+                alert("Bem-vindo ao PIXXX!");
+                document.getElementById('auth-screen').style.display = 'none';
+            }
+        }
+
+        function confirmarLogin(tipo) {
+            alert("Olá " + tipo + "! Sistema liberado.");
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('ghost-tag').classList.remove('hidden');
+            document.getElementById('estoque-label').innerText = estoqueTotal.toLocaleString() + " GEMS";
+            document.getElementById('topo-saldo').innerText = tipo;
+            mudarAba('home');
+        }
+
+        async function liberarGems() {
+            const n = document.getElementById('l-nick').value;
+            const q = parseInt(document.getElementById('l-qtd').value);
+            
+            const { error } = await supabase.from('usuarios').upsert({ apelido: n, gems: q }, { onConflict: 'apelido' });
+            if(!error) {
+                estoqueTotal -= q;
+                v_func += q;
+                if(estoqueTotal <= 0) { estoqueTotal = 40000; alert("ESTOQUE MULTIPLICADO!"); }
+                document.getElementById('estoque-label').innerText = estoqueTotal.toLocaleString() + " GEMS";
+                if(v_func >= 100) document.getElementById('btn-saque-equipe').style.display = 'block';
+                alert("Gems enviadas para o cliente!");
+            }
+        }
+    </script>
+</body>
+              </html>
